@@ -23,8 +23,17 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
 <script>
 var EXEC='https://script.google.com/macros/s/AKfycbywavyLSD5_ocO9RYH3IXl4NLEpJcy-QjoUnCMDdnSnQYNRTCHi8yLKHgoDCEa3lYep/exec';
 var q=location.search||'';
-document.getElementById('f').src=EXEC+q;
 document.getElementById('out').href=EXEC+q;
+// אם כרום חוסם את ההתחברות בתוך המסגרת, המסך לא נטען: עוברים לבד לפתיחה הרגילה
+var ok=false, KEY='officeDirect';
+function direct(){try{localStorage.setItem(KEY,'1')}catch(e){} location.replace(EXEC+q)}
+var forced=/[?&]frame=1/.test(q); if(forced){try{localStorage.removeItem(KEY)}catch(e){}}
+var wasDirect=false; try{wasDirect=localStorage.getItem(KEY)==='1'}catch(e){}
+if(wasDirect&&!forced){location.replace(EXEC+q)}else{
+  window.addEventListener('message',function(e){if(e.data==='office-app-boot'||e.data==='office-app-ready')ok=true});
+  document.getElementById('f').src=EXEC+q;
+  setTimeout(function(){if(!ok)direct()},15000);
+}
 </script>
 </body>
 </html>
