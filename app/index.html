@@ -29,6 +29,8 @@ var ok=false, KEY='officeDirect';
 function direct(){try{localStorage.setItem(KEY,'1')}catch(e){} location.replace(EXEC+q)}
 var forced=/[?&]frame=1/.test(q); if(forced){try{localStorage.removeItem(KEY)}catch(e){}}
 var wasDirect=false; try{wasDirect=localStorage.getItem(KEY)==='1'}catch(e){}
+// בינתיים: פתיחה ישירה תמיד (המסגרת נשארת רק עם ?frame=1 לבדיקה)
+wasDirect=true;
 if(wasDirect&&!forced){location.replace(EXEC+q)}else{
   window.addEventListener('message',function(e){if(e.data==='office-app-boot'||e.data==='office-app-ready')ok=true});
   document.getElementById('f').src=EXEC+q;
