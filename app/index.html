@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f4e8c">
+<title>משרד פולינה סורין</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<style>
+html,body{margin:0;min-height:100%;background:#eef1f6;font-family:Arial,sans-serif;color:#1d2430}
+.box{max-width:520px;margin:40px auto;padding:24px;background:#fff;border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.06);text-align:center}
+img{width:72px;height:72px;border-radius:16px}
+h1{font-size:22px;margin:12px 0 4px}
+p{font-size:16px;line-height:1.6;margin:10px 0}
+.btn{display:block;width:100%;box-sizing:border-box;border:0;border-radius:12px;padding:14px;font:700 17px Arial,sans-serif;margin-top:12px;cursor:pointer;text-decoration:none}
+.pri{background:#1f4e8c;color:#fff}.soft{background:#e8eef7;color:#1f4e8c}
+.hint{font-size:14px;color:#5b6575;text-align:right;background:#f6f8fb;border-radius:10px;padding:10px 12px}
+#f{position:fixed;inset:0;width:100%;height:100%;border:0;display:none;background:#eef1f6}
+#out{position:fixed;bottom:12px;left:12px;z-index:3;display:none;background:#1f4e8c;color:#fff;font:600 14px Arial,sans-serif;padding:9px 14px;border-radius:20px;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+</style>
+</head>
+<body>
+<div class="box" id="land">
+  <img src="../icon-192.png" alt="">
+  <h1>משרד פולינה סורין</h1>
+  <button class="btn pri" id="inst" style="display:none">📲 התקנה כאפליקציה</button>
+  <div class="hint" id="how">כדי להתקין: בתפריט ⋮ של כרום ← <b>התקנת אפליקציה</b> (או "הוספה למסך הבית" ← "התקנה").<br>אחרי ההתקנה פותחים מהאייקון "המשרד" במסך הבית.</div>
+  <a class="btn soft" id="open">פתיחת האפליקציה בלי להתקין</a>
+</div>
+<iframe id="f" allow="clipboard-write; camera; microphone; fullscreen" allowfullscreen></iframe>
+<a id="out">↻ לא נטען? טעינה מחדש</a>
+<script>
+var EXEC='https://script.google.com/macros/s/AKfycbywavyLSD5_ocO9RYH3IXl4NLEpJcy-QjoUnCMDdnSnQYNRTCHi8yLKHgoDCEa3lYep/exec';
+var q=location.search||'';
+document.getElementById('open').href=EXEC+q;
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){});
+var standalone=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone;
+// מותקנת: תמיד בתוך המסגרת (בלי הפס הכחול ובלי השורה של גוגל). מנקים מצב "פתיחה רגילה" ישן.
+try{localStorage.removeItem('officeDirect')}catch(e){}
+if(standalone){
+  document.getElementById('land').style.display='none';
+  var f=document.getElementById('f'), out=document.getElementById('out'), ready=false;
+  f.style.display='block'; f.src=EXEC+q;
+  out.onclick=function(){out.style.display='none'; f.src=EXEC+q+(q?'&':'?')+'r='+Date.now()};
+  setTimeout(function(){if(!ready)out.style.display='block'},15000);
+  window.addEventListener('message',function(e){if(e.data==='office-app-ready'){ready=true;out.style.display='none'}});
+}
+var dp=null, b=document.getElementById('inst');
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;b.style.display='block';});
+b.onclick=function(){if(!dp)return;dp.prompt();dp.userChoice.then(function(){dp=null;b.style.display='none';});};
+window.addEventListener('appinstalled',function(){document.getElementById('how').innerHTML='✅ הותקן. סגרי את הלשונית הזו ופתחי מהאייקון "המשרד" במסך הבית.';});
+</script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f4e8c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="המשרד">
+<title>משרד יעל ניסן</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<style>
+html,body{margin:0;height:100%;background:#eef1f6;overflow:hidden}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
+#out{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:10px;z-index:2;background:rgba(31,78,140,.85);color:#fff;font:600 13px -apple-system,Arial,sans-serif;
+  padding:7px 11px;border-radius:18px;text-decoration:none;opacity:.25}
+#out:hover,#out:focus{opacity:1}
+</style>
+</head>
+<body>
+<!-- האפליקציה של יעל בתוך מסגרת: כך גוגל לא מציג את השורה הכחולה "This application was created by a Google Apps Script user" -->
+<iframe id="f" allow="clipboard-write; camera; microphone; fullscreen" allowfullscreen></iframe>
+<a id="out" target="_blank" rel="noopener" title="אם המסך לא נטען: פתיחה רגילה">↗</a>
+<script>
+var EXEC='https://script.google.com/macros/s/AKfycbwk9Cw2uxy3-m0_t99AiReKFLrq5SysHVltm5ALv_fQAxNXpySZYGB5Zsq-5OIccMoJ/exec';
+var q=location.search||'';
+document.getElementById('out').href=EXEC+q;
+// אם הדפדפן חוסם את ההתחברות בתוך המסגרת, המסך לא נטען: עוברים לבד לפתיחה הרגילה
+var ok=false, KEY='yaelDirect';
+function direct(){try{localStorage.setItem(KEY,'1')}catch(e){} location.replace(EXEC+q)}
+var forced=/[?&]frame=1/.test(q); if(forced){try{localStorage.removeItem(KEY)}catch(e){}}
+var wasDirect=false; try{wasDirect=localStorage.getItem(KEY)==='1'}catch(e){}
+if(wasDirect&&!forced){location.replace(EXEC+q)}else{
+  window.addEventListener('message',function(e){if(e.data==='office-app-boot'||e.data==='office-app-ready')ok=true});
+  document.getElementById('f').src=EXEC+q;
+  setTimeout(function(){if(!ok)direct()},15000);
+}
+</script>
+</body>
+</html>
